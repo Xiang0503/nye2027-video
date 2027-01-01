@@ -51,6 +51,11 @@
   dialog.big .bar { display:none; }
   #shrink { display:none; position:absolute; top:10px; left:10px; z-index:1; background:rgba(0,0,0,.65); color:#fff; border:1px solid #fff; border-radius:999px; padding:8px 14px; font-size:14px; font-family:inherit; cursor:pointer; }
   dialog.big #shrink { display:block; }
+  /* 手機直向：播放器收窄一點，讓直拍影片上下各留約 80px 黑邊給雲端播放器的控制列 */
+  @media (max-width:600px) and (orientation:portrait) {
+    #stage.stage { container-type:size; }
+    #stage iframe { width:100%; width:min(100cqw, calc((100cqh - 160px) * 9 / 16)); }
+  }
 </style>
 </head>
 <body>
