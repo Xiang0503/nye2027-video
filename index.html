@@ -41,7 +41,16 @@
     .bar { flex-wrap:wrap; row-gap:4px; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); }
     .bar #now { flex:1 0 100%; }
     .bar button { white-space:nowrap; padding:8px 0 8px 12px; }
+    #box { flex:1; min-height:0; display:flex; flex-direction:column; }
   }
+  #box { position:relative; background:#000; }
+  dialog.big { width:100%; max-width:100%; height:100%; height:100dvh; max-height:100%; max-height:100dvh; margin:0; border-radius:0; }
+  dialog.big[open] { display:flex; flex-direction:column; }
+  dialog.big #box { flex:1; min-height:0; display:flex; flex-direction:column; }
+  dialog.big .stage { flex:1; min-height:0; aspect-ratio:auto; }
+  dialog.big .bar { display:none; }
+  #shrink { display:none; position:absolute; top:10px; left:10px; z-index:1; background:rgba(0,0,0,.65); color:#fff; border:1px solid #fff; border-radius:999px; padding:8px 14px; font-size:14px; font-family:inherit; cursor:pointer; }
+  dialog.big #shrink { display:block; }
 </style>
 </head>
 <body>
@@ -49,8 +58,11 @@
 <main id="list"></main>
 
 <dialog id="player" aria-label="影片播放">
-  <div class="stage" id="stage"></div>
-  <div class="bar"><span id="now"></span><a id="open" target="_blank" rel="noopener">播不出來？在雲端硬碟開啟</a><button type="button" id="close">關閉 ✕</button></div>
+  <div id="box">
+    <div class="stage" id="stage"></div>
+    <button type="button" id="shrink">✕ 縮小</button>
+    <div class="bar"><span id="now"></span><a id="open" target="_blank" rel="noopener">播不出來？在雲端硬碟開啟</a><button type="button" id="zoom">⛶ 放大</button><button type="button" id="close">關閉 ✕</button></div>
+  </div>
 </dialog>
 
 <script src="videos.js"></script>
@@ -71,7 +83,17 @@
   }
 
   $("close").onclick = () => $("player").close();
-  $("player").addEventListener("close", () => $("stage").replaceChildren());
+  $("player").addEventListener("close", () => { setBig(false); $("stage").replaceChildren(); });
+
+  // 放大：支援系統全螢幕就用，不支援（例如 iPhone）就讓播放器鋪滿網頁畫面
+  function setBig(on) {
+    $("player").classList.toggle("big", on);
+    if (on) $("box").requestFullscreen?.().catch(() => {});
+    else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+  $("zoom").onclick = () => setBig(true);
+  $("shrink").onclick = () => setBig(false);
+  document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) $("player").classList.remove("big"); });
 
   const groups = new Map();
   VIDEOS.forEach(v => groups.set(v.group, [...(groups.get(v.group) || []), v]));
