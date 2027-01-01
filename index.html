@@ -74,8 +74,12 @@
     videos.forEach(v => {
       const btn = el("button", { type: "button", className: "btn", textContent: "▶ 播放", onclick: () => play(v) });
       btn.setAttribute("aria-label", `播放 ${v.title}`);
+      const dl = el("a", { className: "btn", textContent: "⬇ 下載", target: "_blank", rel: "noopener",
+        href: `https://drive.google.com/uc?export=download&id=${v.drive}` });
+      dl.style.marginLeft = "8px";
+      dl.setAttribute("aria-label", `下載 ${v.title}`);
       const card = el("article", { className: "card info" });
-      card.append(el("h3", { textContent: v.title }), btn);
+      card.append(el("h3", { textContent: v.title }), btn, dl);
       grid.append(card);
     });
     const section = el("section");
